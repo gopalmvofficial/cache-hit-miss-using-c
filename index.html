@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cache Memory Simulator</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f4f7;
+}
+
+.container {
+    width: 550px;
+    margin: 40px auto;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #2c3e50;
+}
+
+input, button {
+    padding: 8px;
+    font-size: 14px;
+}
+
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+.section {
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+table, th, td {
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+th {
+    background-color: #ecf0f1;
+}
+
+.output {
+    font-weight: bold;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Cache Memory Simulator</h1>
+
+    <!-- Input Section -->
+    <div class="section">
+        <label>Enter Memory Address:</label>
+        <input type="number" id="address">
+        <button onclick="accessMemory()">Access</button>
+    </div>
+
+    <!-- Output -->
+    <div class="section output" id="result">
+        Result will appear here
+    </div>
+
+    <!-- Cache Table -->
+    <div class="section">
+        <h3>Cache Content</h3>
+        <table>
+            <tr>
+                <th>Line</th>
+                <th>Valid</th>
+                <th>Data</th>
+            </tr>
+            <tbody id="cacheTable"></tbody>
+        </table>
+    </div>
+
+    <!-- Statistics -->
+    <div class="section">
+        <h3>Performance Analysis</h3>
+        <p>Total Accesses: <span id="accesses">0</span></p>
+        <p>Hits: <span id="hits">0</span></p>
+        <p>Misses: <span id="misses">0</span></p>
+        <p>Hit Rate: <span id="hitRate">0</span>%</p>
+        <p>Miss Rate: <span id="missRate">0</span>%</p>
+    </div>
+</div>
+
+<script>
+const CACHE_SIZE = 8;
+let cache = new Array(CACHE_SIZE).fill(-1);
+let valid = new Array(CACHE_SIZE).fill(0);
+
+let hits = 0;
+let misses = 0;
+let total = 0;
+
+function accessMemory() {
+    let address = document.getElementById("address").value;
+    if (address === "") return;
+
+    let index = address % CACHE_SIZE;
+    total++;
+
+    if (valid[index] && cache[index] == address) {
+        hits++;
+        document.getElementById("result").innerText =
+            "CACHE HIT at line " + index;
+    } else {
+        misses++;
+        cache[index] = address;
+        valid[index] = 1;
+        document.getElementById("result").innerText =
+            "CACHE MISS! Loaded at line " + index;
+    }
+
+    updateUI();
+}
+
+function updateUI() {
+    let table = "";
+    for (let i = 0; i < CACHE_SIZE; i++) {
+        table += `<tr>
+                    <td>${i}</td>
+                    <td>${valid[i]}</td>
+                    <td>${cache[i]}</td>
+                  </tr>`;
+    }
+    document.getElementById("cacheTable").innerHTML = table;
+
+    document.getElementById("accesses").innerText = total;
+    document.getElementById("hits").innerText = hits;
+    document.getElementById("misses").innerText = misses;
+
+    let hitRate = total ? ((hits / total) * 100).toFixed(2) : 0;
+    let missRate = total ? ((misses / total) * 100).toFixed(2) : 0;
+
+    document.getElementById("hitRate").innerText = hitRate;
+    document.getElementById("missRate").innerText = missRate;
+}
+</script>
+
+</body>
+</html>
